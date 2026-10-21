@@ -9,19 +9,27 @@
 <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#0f172a] text-white">
-<div class="bg-gradient-to-b from-blue-600 to-blue-900 text-center py-14 px-6">
-<button onclick="loginPi()" id="piBtn" class="bg-yellow-400 text-black font-bold py-3 px-8 rounded-xl mb-6">تسجيل الدخول بـ Pi</button>
-<h1 class="text-3xl font-bold mb-3">Phone Global 🌍 Directory</h1>
-<p class="text-lg leading-8">سجل اسم منشأتك أو شركتك في أي مكان بالعالم<br>ليتمكن الجميع من الوصول إليك بسهولة عبر دليل الهاتف العالمي</p>
+<div class="bg-gradient-to-b from-blue-600 to-blue-900 p-8 text-center">
+<button onclick="loginPi()" id="piBtn" class="bg-yellow-400 text-black px-6 py-3 rounded-full font-bold mb-4">تسجيل الدخول بـ Pi</button>
+<h1 class="text-3xl font-bold mb-3">Phone Global</h1>
+<p class="text-lg leading-8">بسهولة عبر دليل الهاتف العالمي</p>
 </div>
-<div class="p-6 grid grid-cols-2 gap-4 max-w-2xl mx-auto text-center">
-<div class="bg-[#1e293b] rounded-2xl p-6"><div class="text-3xl font-bold text-blue-400">1,234,567</div><div>إجمالي الأرقام</div></div>
-<div class="bg-[#1e293b] rounded-2xl p-6"><div class="text-3xl font-bold text-blue-400">195</div><div>الدول المتاحة</div></div>
+<div class="p-6 grid grid-cols-2 gap-4 max-w-2xl mx-auto">
+<div class="bg-[#1e293b] rounded-2xl p-6"><div class="text-2xl">🌍</div><div>بحث عالمي</div></div>
+<div class="bg-[#1e293b] rounded-2xl p-6"><div class="text-2xl">⚡</div><div>سريع</div></div>
 </div>
 <script>
-async function loginPi(){
-let b=document.getElementById('piBtn');b.textContent='جاري التحقق...';
-try{let a=await Pi.authenticate(['username','payments'],function(p){});alert('أهلا '+a.user.username);b.textContent='مرحبا '+a.user.username;}catch(e){alert('فشل: '+e.message);b.textContent='تسجيل الدخول بـ Pi';}
+function loginPi(){
+let b=document.getElementById('piBtn');
+b.textContent='جاري التحقق...';
+let onInc=p=>Pi.completePayment(p.identifier);
+Pi.authenticate(['username','payments'],onInc).then(a=>{
+alert('أهلا '+a.user.username);
+b.textContent='تم - '+a.user.username;
+}).catch(e=>{
+alert('افتح من Pi Browser: '+e.message);
+b.textContent='تسجيل الدخول بـ Pi';
+});
 }
 </script>
 </body>
