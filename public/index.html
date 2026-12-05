@@ -3,34 +3,178 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Phone Global Directory</title>
+<title>الوسيط العالمي للشركات</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<script>Pi.init({version:"2.0",sandbox:false});</script>
+<script>Pi.init({version:"2.0", sandbox:false})</script>
 <script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{font-family:system-ui,Tahoma,sans-serif;background:#f8fafc}
+.card{background:white;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:12px}
+.btn{background:#7c3aed;color:white;padding:12px;border-radius:999px;font-weight:bold;width:100%}
+.btn2{background:#0ea5e9;color:white;padding:10px 16px;border-radius:999px;font-weight:bold}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;background:white;margin-bottom:8px}
+.topbar{background:#4c1d95;color:white;padding:12px 16px;border-radius:16px;display:flex;justify-content:space-between;align-items:center}
+.price-badge{background:#fef3c7;color:#92400e;padding:6px 14px;border-radius:999px;font-weight:bold;font-size:14px}
+</style>
 </head>
-<body class="bg-[#0f172a] text-white">
-<div class="bg-gradient-to-b from-blue-600 to-blue-900 p-8 text-center">
-<button onclick="loginPi()" id="piBtn" class="bg-yellow-400 text-black px-6 py-3 rounded-full font-bold mb-4">تسجيل الدخول بـ Pi</button>
-<h1 class="text-3xl font-bold mb-3">Phone Global</h1>
-<p class="text-lg leading-8">بسهولة عبر دليل الهاتف العالمي</p>
+<body class="p-4 max-w-3xl mx-auto">
+
+<div id="loginBox" class="topbar">
+<div><b>👤 أهلاً بك في الوسيط العالمي</b><br><span class="text-xs opacity-80">سجل دخول بـ Pi لتتمكن من الدفع والتواصل</span></div>
+<button onclick="loginPi()" style="background:white;color:#4c1d95;padding:8px 14px;border-radius:999px;font-weight:bold;">دخول بـ Pi</button>
 </div>
-<div class="p-6 grid grid-cols-2 gap-4 max-w-2xl mx-auto">
-<div class="bg-[#1e293b] rounded-2xl p-6"><div class="text-2xl">🌍</div><div>بحث عالمي</div></div>
-<div class="bg-[#1e293b] rounded-2xl p-6"><div class="text-2xl">⚡</div><div>سريع</div></div>
+
+<div id="userBox" style="display:none" class="topbar">
+<div><b id="userName">👤 مستخدم Pi</b><br><span id="userUid" class="text-xs opacity-80"></span><br><span id="userProfileShow" class="text-xs"></span></div>
+<button onclick="logout()" style="background:#ef4444;color:white;padding:8px 14px;border-radius:999px;font-weight:bold;">خروج</button>
 </div>
+
+<!-- العنوان الجديد - مرتب وما يتلخبط -->
+<div class="text-center py-5">
+<h1 class="text-3xl font-bold mb-2 leading-snug">الوسيط العالمي للشركات</h1>
+<p class="text-lg">دليل الشركات والمؤسسات</p>
+<p class="text-base mt-2">الوسيط بينك وبين الشركات - التواصل بـ <b id="priceText1">1 Pi فقط</b></p>
+<div class="mt-3"><span class="price-badge" id="priceText2">💰 سعر التواصل الموحد: 1 Pi</span></div>
+<p class="text-sm text-gray-500 mt-2">سعر واحد موحد لكل الشركات والمؤسسات، بدون رسوم خفية</p>
+</div>
+
+<div class="card">
+<h3 class="font-bold mb-2">📝 سجل بياناتك بنفسك - بيانات موحدة</h3>
+<input id="fullName" placeholder="الاسم الكامل">
+<input id="phoneNum" placeholder="رقم الواتساب">
+<input id="countryIn" placeholder="الدولة / المدينة">
+<select id="interest"><option>ماذا تبحث عنه؟</option><option>شركة تجارية</option><option>مؤسسة خدمية</option><option>شركة تقنية</option><option>أخرى</option></select>
+<button class="btn" onclick="saveProfile()">حفظ بياناتي</button>
+<p id="saveMsg" class="text-green-600 text-sm mt-2 text-center"></p>
+</div>
+
+<div class="flex gap-2 mb-3">
+<input id="q" placeholder="ابحث باسم الشركة..." oninput="render()">
+<select id="cat" onchange="render()" style="width:140px"><option value="">كل المجالات</option><option>تجارة</option><option>خدمات</option><option>تقنية</option><option>صحة</option><option>تعليم</option><option>سياحة</option></select>
+</div>
+
+<div id="list"></div>
+
+<div class="text-center mt-4">
+<button class="btn2" onclick="addBusiness()">+ أضف شركتك مجاناً</button>
+<p class="text-xs text-gray-400 mt-3" id="priceText3">يتم خصم 1 Pi من رصيدك في Pi ويضاف لحساب محفظة التطبيق مباشرة بعد تأكيدك</p>
+</div>
+
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:center;justify-content:center;padding:16px;">
+<div style="background:white;border-radius:20px;padding:20px;width:100%;max-width:420px;">
+<h3 id="mName" class="text-xl font-bold mb-2"></h3>
+<p id="mDesc" class="text-gray-600 mb-2"></p>
+<p id="mUser" class="text-sm bg-gray-100 p-2 rounded-lg mb-3"></p>
+<div style="background:#fef3c7;padding:12px;border-radius:12px;text-align:center;margin-bottom:12px;">
+<b id="mPrice">المبلغ المطلوب: 1 Pi</b><br><span class="text-sm">سيتم خصم 1 Pi من رصيدك وتحويله لمحفظة التطبيق</span>
+</div>
+<button class="btn" id="payBtn" onclick="pay()">تأكيد وادفع 1 Pi الآن</button>
+<button onclick="closeModal()" style="width:100%;padding:10px;margin-top:8px;color:#666;">إغلاق</button>
+</div>
+</div>
+
 <script>
-function loginPi(){
-let b=document.getElementById('piBtn');
-b.textContent='جاري التحقق...';
-let onInc=p=>Pi.completePayment(p.identifier);
-Pi.authenticate(['username','payments'],onInc).then(a=>{
-alert('أهلا '+a.user.username);
-b.textContent='تم - '+a.user.username;
-}).catch(e=>{
-alert('افتح من Pi Browser: '+e.message);
-b.textContent='تسجيل الدخول بـ Pi';
-});
+// ===== بيانات موحدة - مصدر واحد فقط =====
+const APP_DATA = {
+  price: 1,
+  currency: "Pi",
+  appName: "الوسيط العالمي للشركات",
+  walletNote: "يتم خصم 1 Pi من رصيدك ويضاف لمحفظة التطبيق"
+};
+
+let piUser = JSON.parse(localStorage.getItem('pi_user')||'null');
+let profile = JSON.parse(localStorage.getItem('my_profile')||'null');
+
+const businesses = [
+{name:"شركة النور للتجارة",country:"اليمن",cat:"تجارة",desc:"تجارة عامة واستيراد وتصدير",phone:"+967777000000"},
+{name:"مؤسسة المستقبل للتقنية",country:"السعودية",cat:"تقنية",desc:"حلول تقنية وبرمجة",phone:"+966500000000"},
+{name:"عيادة الشفاء",country:"مصر",cat:"صحة",desc:"عيادة طبية متكاملة",phone:"+201000000000"},
+{name:"مدرسة النجاح الدولية",country:"الأردن",cat:"تعليم",desc:"تعليم دولي",phone:"+962790000000"},
+{name:"شركة الرحلات الذهبية",country:"الإمارات",cat:"سياحة",desc:"رحلات وحجوزات",phone:"+971500000000"},
+{name:"مكتب المحامي العربي",country:"اليمن",cat:"خدمات",desc:"خدمات قانونية",phone:"+967733000000"},
+];
+
+function getPriceText(){ return APP_DATA.price + " " + APP_DATA.currency; }
+
+function updateUI(){
+  document.getElementById('priceText1').innerText = getPriceText() + " فقط";
+  document.getElementById('priceText2').innerText = "💰 سعر التواصل الموحد: " + getPriceText();
+  document.getElementById('priceText3').innerText = "يتم خصم " + getPriceText() + " من رصيدك في Pi ويضاف لحساب محفظة التطبيق مباشرة بعد تأكيدك";
+  document.getElementById('mPrice').innerText = "المبلغ المطلوب: " + getPriceText();
+  document.getElementById('payBtn').innerText = "تأكيد وادفع " + getPriceText() + " الآن";
+  if(piUser){
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('userBox').style.display='flex';
+    document.getElementById('userName').innerText='👤 '+ (piUser.username||'مستخدم Pi');
+    document.getElementById('userUid').innerText='UID: '+(piUser.uid||'');
+    if(profile) document.getElementById('userProfileShow').innerText = profile.name + " | " + profile.phone + " | " + profile.country;
+  } else {
+    document.getElementById('loginBox').style.display='flex';
+    document.getElementById('userBox').style.display='none';
+  }
+  if(profile){
+    document.getElementById('fullName').value=profile.name||'';
+    document.getElementById('phoneNum').value=profile.phone||'';
+    document.getElementById('countryIn').value=profile.country||'';
+  }
 }
+async function loginPi(){
+  try{
+    if(!window.Pi){ alert('افتح التطبيق من Pi Browser'); return; }
+    const auth = await Pi.authenticate(['username','payments'], ()=>{});
+    piUser = auth.user;
+    localStorage.setItem('pi_user', JSON.stringify(piUser));
+    updateUI();
+    alert('أهلاً '+ piUser.username + ' تم تسجيل دخولك بنجاح');
+  }catch(e){ alert('لم يتم تسجيل الدخول: '+e.message); }
+}
+function logout(){ localStorage.removeItem('pi_user'); piUser=null; updateUI(); }
+function saveProfile(){
+  const name=document.getElementById('fullName').value;
+  const phone=document.getElementById('phoneNum').value;
+  const country=document.getElementById('countryIn').value;
+  if(!name||!phone){ alert('اكتب الاسم ورقم الواتساب'); return; }
+  profile={name,phone,country};
+  localStorage.setItem('my_profile', JSON.stringify(profile));
+  document.getElementById('saveMsg').innerText='تم حفظ بياناتك بنجاح ✅ - بياناتك الآن موحدة في كل التطبيق';
+  updateUI();
+}
+let current=null;
+function render(){
+  const q=document.getElementById('q').value.toLowerCase();
+  const cat=document.getElementById('cat').value;
+  const list=document.getElementById('list'); list.innerHTML="";
+  const filtered=businesses.filter(b=>(!cat||b.cat===cat)&&(b.name.includes(q)||b.country.toLowerCase().includes(q)||q===""));
+  if(filtered.length===0){ list.innerHTML='<p class="text-center text-gray-500 py-6">لا توجد نتائج</p>'; return; }
+  filtered.forEach(b=>{ list.innerHTML+=`<div class="card"><div class="flex justify-between"><b>${b.name}</b><span style="background:#eef2ff;padding:4px 10px;border-radius:999px;font-size:12px;">${b.cat} • ${b.country}</span></div><p class="text-gray-600 text-sm mt-1">${b.desc}</p><div class="flex justify-between items-center mt-3"><span class="price-badge">${getPriceText()}</span><span class="text-xs text-gray-400">سعر موحد</span></div><button class="btn mt-3" onclick="openModal('${b.name}')">تواصل - ${getPriceText()}</button></div>`; });
+}
+function openModal(name){
+  current=businesses.find(b=>b.name===name);
+  document.getElementById('mName').innerText=current.name;
+  document.getElementById('mDesc').innerText=current.desc+' - '+current.country;
+  if(profile && piUser){
+    document.getElementById('mUser').innerText = "العميل: " + profile.name + " | " + piUser.username + " | " + profile.phone;
+  } else {
+    document.getElementById('mUser').innerText = "سجل بياناتك أولاً ليتم توحيدها مع الدفع";
+  }
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){ document.getElementById('modal').style.display='none'; }
+async function pay(){
+  if(!piUser){ alert('سجل دخول بـ Pi أولاً'); loginPi(); return; }
+  if(!profile){ alert('سجل بياناتك أولاً فوق'); return; }
+  const unifiedData = { business: current.name, businessPhone: current.phone, userPi: piUser.username, userUid: piUser.uid, userName: profile.name, userPhone: profile.phone, userCountry: profile.country, price: APP_DATA.price };
+  try{
+    await Pi.createPayment({amount: APP_DATA.price, memo:"تواصل مع "+current.name+" - "+getPriceText(), metadata: unifiedData}, {
+      onReadyForServerApproval: async (paymentId)=>{ await fetch('/.netlify/functions/approve',{method:'POST', body: JSON.stringify({paymentId, ...unifiedData})}); },
+      onReadyForServerCompletion: async (paymentId, txid)=>{ await fetch('/.netlify/functions/complete',{method:'POST', body: JSON.stringify({paymentId, txid, ...unifiedData})}); alert('تم الدفع بنجاح! ✅\nالعميل: '+profile.name+'\nالشركة: '+current.name+'\nتم خصم '+getPriceText()+' من رصيدك وتحويله لمحفظة التطبيق\nرقم الشركة: '+current.phone); closeModal(); },
+      onCancel: ()=>{ alert('تم إلغاء الدفع'); },
+      onError: (e)=>{ alert('خطأ: '+e.message); }
+    });
+  }catch(e){ alert('خطأ في الدفع: '+e.message); }
+}
+function addBusiness(){ alert('لإضافة شركتك، تواصل معنا بعد الإطلاق'); }
+updateUI(); render();
 </script>
 </body>
 </html>
