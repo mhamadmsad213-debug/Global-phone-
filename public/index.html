@@ -4,177 +4,207 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>الوسيط العالمي للشركات</title>
-<script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<script>Pi.init({version:"2.0", sandbox:false})</script>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-body{font-family:system-ui,Tahoma,sans-serif;background:#f8fafc}
-.card{background:white;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:12px}
-.btn{background:#7c3aed;color:white;padding:12px;border-radius:999px;font-weight:bold;width:100%}
-.btn2{background:#0ea5e9;color:white;padding:10px 16px;border-radius:999px;font-weight:bold}
-input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;background:white;margin-bottom:8px}
-.topbar{background:#4c1d95;color:white;padding:12px 16px;border-radius:16px;display:flex;justify-content:space-between;align-items:center}
-.price-badge{background:#fef3c7;color:#92400e;padding:6px 14px;border-radius:999px;font-weight:bold;font-size:14px}
+body{font-family:system-ui;background:#f1f5f9}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin-bottom:10px;background:#fff;font-size:15px}
+button{cursor:pointer}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:12px}
 </style>
 </head>
-<body class="p-4 max-w-3xl mx-auto">
+<body>
 
-<div id="loginBox" class="topbar">
-<div><b>👤 أهلاً بك في الوسيط العالمي</b><br><span class="text-xs opacity-80">سجل دخول بـ Pi لتتمكن من الدفع والتواصل</span></div>
-<button onclick="loginPi()" style="background:white;color:#4c1d95;padding:8px 14px;border-radius:999px;font-weight:bold;">دخول بـ Pi</button>
+<!-- الهيدر -->
+<div class="bg-[#0a1e4a] text-white p-4 sticky top-0 z-10">
+  <div class="flex justify-between items-center max-w-3xl mx-auto">
+    <div class="flex items-center gap-2">
+      <div class="w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center text-xl">🌍</div>
+      <div><div class="font-bold">الوسيط العالمي</div><div class="text-xs text-gray-300">للشركات</div></div>
+    </div>
+    <button class="bg-yellow-400 text-black px-4 py-2 rounded-full font-bold text-sm">دخول بـ Pi</button>
+  </div>
 </div>
 
-<div id="userBox" style="display:none" class="topbar">
-<div><b id="userName">👤 مستخدم Pi</b><br><span id="userUid" class="text-xs opacity-80"></span><br><span id="userProfileShow" class="text-xs"></span></div>
-<button onclick="logout()" style="background:#ef4444;color:white;padding:8px 14px;border-radius:999px;font-weight:bold;">خروج</button>
-</div>
+<div class="max-w-3xl mx-auto p-3">
 
-<!-- العنوان الجديد - مرتب وما يتلخبط -->
-<div class="text-center py-5">
-<h1 class="text-3xl font-bold mb-2 leading-snug">الوسيط العالمي للشركات</h1>
-<p class="text-lg">دليل الشركات والمؤسسات</p>
-<p class="text-base mt-2">الوسيط بينك وبين الشركات - التواصل بـ <b id="priceText1">1 Pi فقط</b></p>
-<div class="mt-3"><span class="price-badge" id="priceText2">💰 سعر التواصل الموحد: 1 Pi</span></div>
-<p class="text-sm text-gray-500 mt-2">سعر واحد موحد لكل الشركات والمؤسسات، بدون رسوم خفية</p>
-</div>
+  <!-- البحث والفلترة -->
+  <div class="bg-white p-3 rounded-2xl shadow mb-3">
+    <input id="search" oninput="render()" placeholder="🔍 ابحث عن شركة...">
+    <div class="flex gap-2">
+      <select id="filterCountry" onchange="updateFilterCities();render()">
+        <option value="">كل الدول 🌍</option>
+        <option value="اليمن">اليمن</option>
+        <option value="السعودية">السعودية</option>
+        <option value="الإمارات">الإمارات</option>
+        <option value="قطر">قطر</option>
+        <option value="الكويت">الكويت</option>
+        <option value="عمان">عمان</option>
+        <option value="البحرين">البحرين</option>
+        <option value="الأردن">الأردن</option>
+        <option value="مصر">مصر</option>
+        <option value="العراق">العراق</option>
+        <option value="سوريا">سوريا</option>
+        <option value="لبنان">لبنان</option>
+        <option value="تركيا">تركيا</option>
+        <option value="أمريكا">أمريكا</option>
+      </select>
+      <select id="filterCity" onchange="render()">
+        <option value="">كل المدن</option>
+      </select>
+    </div>
+    <div class="flex gap-2 mt-2 overflow-x-auto whitespace-nowrap">
+      <button onclick="setCat('')" class="bg-blue-900 text-white px-3 py-1 rounded-full text-sm">الكل</button>
+      <button onclick="setCat('خدمات')" class="bg-gray-100 px-3 py-1 rounded-full text-sm">خدمات</button>
+      <button onclick="setCat('تجارة')" class="bg-gray-100 px-3 py-1 rounded-full text-sm">تجارة</button>
+      <button onclick="setCat('تعليم')" class="bg-gray-100 px-3 py-1 rounded-full text-sm">تعليم</button>
+      <button onclick="setCat('سياحة')" class="bg-gray-100 px-3 py-1 rounded-full text-sm">سياحة</button>
+      <button onclick="setCat('طب')" class="bg-gray-100 px-3 py-1 rounded-full text-sm">طب</button>
+    </div>
+  </div>
 
-<div class="card">
-<h3 class="font-bold mb-2">📝 سجل بياناتك بنفسك - بيانات موحدة</h3>
-<input id="fullName" placeholder="الاسم الكامل">
-<input id="phoneNum" placeholder="رقم الواتساب">
-<input id="countryIn" placeholder="الدولة / المدينة">
-<select id="interest"><option>ماذا تبحث عنه؟</option><option>شركة تجارية</option><option>مؤسسة خدمية</option><option>شركة تقنية</option><option>أخرى</option></select>
-<button class="btn" onclick="saveProfile()">حفظ بياناتي</button>
-<p id="saveMsg" class="text-green-600 text-sm mt-2 text-center"></p>
-</div>
+  <!-- نموذج إضافة شركة -->
+  <div class="card">
+    <h2 class="font-bold text-lg mb-2">➕ أضف شركتك</h2>
+    <input id="name" placeholder="اسمك الكامل *">
+    <input id="phone" placeholder="رقم الواتساب *">
+    <input id="company" placeholder="اسم الشركة *">
+    <select id="category">
+      <option value="خدمات">خدمات</option>
+      <option value="تجارة">تجارة</option>
+      <option value="تعليم">تعليم</option>
+      <option value="سياحة">سياحة</option>
+      <option value="طب">طب</option>
+      <option value="عقارات">عقارات</option>
+      <option value="تقنية">تقنية</option>
+    </select>
 
-<div class="flex gap-2 mb-3">
-<input id="q" placeholder="ابحث باسم الشركة..." oninput="render()">
-<select id="cat" onchange="render()" style="width:140px"><option value="">كل المجالات</option><option>تجارة</option><option>خدمات</option><option>تقنية</option><option>صحة</option><option>تعليم</option><option>سياحة</option></select>
-</div>
+    <label class="font-bold text-sm">الدولة *</label>
+    <select id="country" onchange="updateCities()">
+      <option value="">اختر الدولة...</option>
+      <option value="اليمن">اليمن</option>
+      <option value="السعودية">السعودية</option>
+      <option value="الإمارات">الإمارات</option>
+      <option value="قطر">قطر</option>
+      <option value="الكويت">الكويت</option>
+      <option value="عمان">عمان</option>
+      <option value="البحرين">البحرين</option>
+      <option value="الأردن">الأردن</option>
+      <option value="مصر">مصر</option>
+      <option value="العراق">العراق</option>
+      <option value="سوريا">سوريا</option>
+      <option value="لبنان">لبنان</option>
+      <option value="تركيا">تركيا</option>
+      <option value="أمريكا">أمريكا</option>
+    </select>
 
-<div id="list"></div>
+    <label class="font-bold text-sm">المدينة *</label>
+    <select id="city">
+      <option value="">اختر الدولة أولاً...</option>
+    </select>
 
-<div class="text-center mt-4">
-<button class="btn2" onclick="addBusiness()">+ أضف شركتك مجاناً</button>
-<p class="text-xs text-gray-400 mt-3" id="priceText3">يتم خصم 1 Pi من رصيدك في Pi ويضاف لحساب محفظة التطبيق مباشرة بعد تأكيدك</p>
-</div>
+    <textarea id="desc" placeholder="وصف الشركة..."></textarea>
+    <button onclick="addCompany()" class="w-full bg-yellow-400 py-3 rounded-xl font-bold">حفظ بياناتي ✅</button>
+    <p id="msg" class="text-green-600 font-bold text-center mt-2"></p>
+  </div>
 
-<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:center;justify-content:center;padding:16px;">
-<div style="background:white;border-radius:20px;padding:20px;width:100%;max-width:420px;">
-<h3 id="mName" class="text-xl font-bold mb-2"></h3>
-<p id="mDesc" class="text-gray-600 mb-2"></p>
-<p id="mUser" class="text-sm bg-gray-100 p-2 rounded-lg mb-3"></p>
-<div style="background:#fef3c7;padding:12px;border-radius:12px;text-align:center;margin-bottom:12px;">
-<b id="mPrice">المبلغ المطلوب: 1 Pi</b><br><span class="text-sm">سيتم خصم 1 Pi من رصيدك وتحويله لمحفظة التطبيق</span>
-</div>
-<button class="btn" id="payBtn" onclick="pay()">تأكيد وادفع 1 Pi الآن</button>
-<button onclick="closeModal()" style="width:100%;padding:10px;margin-top:8px;color:#666;">إغلاق</button>
-</div>
+  <!-- قائمة الشركات -->
+  <h2 class="font-bold my-3">الشركات المسجلة</h2>
+  <div id="list"></div>
 </div>
 
 <script>
-// ===== بيانات موحدة - مصدر واحد فقط =====
-const APP_DATA = {
-  price: 1,
-  currency: "Pi",
-  appName: "الوسيط العالمي للشركات",
-  walletNote: "يتم خصم 1 Pi من رصيدك ويضاف لمحفظة التطبيق"
+const citiesByCountry = {
+  "اليمن": ["صنعاء","عدن","تعز","إب","الحديدة","ذمار","الضالع","حضرموت","مأرب","لحج","أبين","شبوة","صعدة","حجة","المحويت","عمران","البيضاء"],
+  "السعودية": ["الرياض","جدة","مكة","المدينة","الدمام","الطائف","تبوك","أبها"],
+  "الإمارات": ["دبي","أبوظبي","الشارقة","عجمان","رأس الخيمة","الفجيرة"],
+  "قطر": ["الدوحة","الريان","الوكرة"],
+  "الكويت": ["مدينة الكويت","حولي","الفروانية"],
+  "عمان": ["مسقط","صلالة","صحار","نزوى"],
+  "البحرين": ["المنامة","المحرق","الرفاع"],
+  "الأردن": ["عمان","إربد","الزرقاء","العقبة","الكرك"],
+  "مصر": ["القاهرة","الجيزة","الإسكندرية","المنصورة","أسيوط","أسوان"],
+  "العراق": ["بغداد","البصرة","أربيل","الموصل"],
+  "سوريا": ["دمشق","حلب","حمص"],
+  "لبنان": ["بيروت","طرابلس","صيدا"],
+  "تركيا": ["اسطنبول","أنقرة","إزمير"],
+  "أمريكا": ["نيويورك","لوس أنجلوس","هيوستن"]
 };
 
-let piUser = JSON.parse(localStorage.getItem('pi_user')||'null');
-let profile = JSON.parse(localStorage.getItem('my_profile')||'null');
+let currentCat = "";
+let companies = JSON.parse(localStorage.getItem("companies") || "[]");
+if(companies.length === 0){
+  companies = [
+    {name:"محمد علي",company:"شركة النور للتجارة",phone:"773445938",category:"خدمات",country:"اليمن",city:"صنعاء",desc:"شركة تجارية"},
+    {name:"أحمد",company:"مدرسة النجاح الدولية",phone:"700000000",category:"تعليم",country:"الأردن",city:"عمان",desc:"مدرسة دولية"},
+    {name:"سارة",company:"شركة الرحلات الذهبية",phone:"500000000",category:"سياحة",country:"الإمارات",city:"دبي",desc:"رحلات سياحية"}
+  ];
+}
 
-const businesses = [
-{name:"شركة النور للتجارة",country:"اليمن",cat:"تجارة",desc:"تجارة عامة واستيراد وتصدير",phone:"+967777000000"},
-{name:"مؤسسة المستقبل للتقنية",country:"السعودية",cat:"تقنية",desc:"حلول تقنية وبرمجة",phone:"+966500000000"},
-{name:"عيادة الشفاء",country:"مصر",cat:"صحة",desc:"عيادة طبية متكاملة",phone:"+201000000000"},
-{name:"مدرسة النجاح الدولية",country:"الأردن",cat:"تعليم",desc:"تعليم دولي",phone:"+962790000000"},
-{name:"شركة الرحلات الذهبية",country:"الإمارات",cat:"سياحة",desc:"رحلات وحجوزات",phone:"+971500000000"},
-{name:"مكتب المحامي العربي",country:"اليمن",cat:"خدمات",desc:"خدمات قانونية",phone:"+967733000000"},
-];
+function updateCities(){
+  const c = document.getElementById('country').value;
+  const s = document.getElementById('city');
+  s.innerHTML = '<option value="">اختر المدينة...</option>';
+  const list = citiesByCountry[c] || ["أخرى"];
+  list.forEach(city => {
+    const o = document.createElement('option');
+    o.value = city; o.textContent = city;
+    s.appendChild(o);
+  });
+}
 
-function getPriceText(){ return APP_DATA.price + " " + APP_DATA.currency; }
+function updateFilterCities(){
+  const c = document.getElementById('filterCountry').value;
+  const s = document.getElementById('filterCity');
+  s.innerHTML = '<option value="">كل المدن</option>';
+  const list = citiesByCountry[c] || [];
+  list.forEach(city => {
+    const o = document.createElement('option');
+    o.value = city; o.textContent = city;
+    s.appendChild(o);
+  });
+}
 
-function updateUI(){
-  document.getElementById('priceText1').innerText = getPriceText() + " فقط";
-  document.getElementById('priceText2').innerText = "💰 سعر التواصل الموحد: " + getPriceText();
-  document.getElementById('priceText3').innerText = "يتم خصم " + getPriceText() + " من رصيدك في Pi ويضاف لحساب محفظة التطبيق مباشرة بعد تأكيدك";
-  document.getElementById('mPrice').innerText = "المبلغ المطلوب: " + getPriceText();
-  document.getElementById('payBtn').innerText = "تأكيد وادفع " + getPriceText() + " الآن";
-  if(piUser){
-    document.getElementById('loginBox').style.display='none';
-    document.getElementById('userBox').style.display='flex';
-    document.getElementById('userName').innerText='👤 '+ (piUser.username||'مستخدم Pi');
-    document.getElementById('userUid').innerText='UID: '+(piUser.uid||'');
-    if(profile) document.getElementById('userProfileShow').innerText = profile.name + " | " + profile.phone + " | " + profile.country;
-  } else {
-    document.getElementById('loginBox').style.display='flex';
-    document.getElementById('userBox').style.display='none';
+function setCat(cat){ currentCat = cat; render(); }
+
+function addCompany(){
+  const name = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const company = document.getElementById('company').value.trim();
+  const category = document.getElementById('category').value;
+  const country = document.getElementById('country').value;
+  const city = document.getElementById('city').value;
+  const desc = document.getElementById('desc').value.trim();
+  if(!name || !phone || !company || !country || !city){
+    alert("عبي كل الخانات اللي عليها *");
+    return;
   }
-  if(profile){
-    document.getElementById('fullName').value=profile.name||'';
-    document.getElementById('phoneNum').value=profile.phone||'';
-    document.getElementById('countryIn').value=profile.country||'';
-  }
+  companies.unshift({name,phone,company,category,country,city,desc});
+  localStorage.setItem("companies", JSON.stringify(companies));
+  document.getElementById('msg').textContent = "تم حفظ بياناتك بنجاح ✅";
+  render();
 }
-async function loginPi(){
-  try{
-    if(!window.Pi){ alert('افتح التطبيق من Pi Browser'); return; }
-    const auth = await Pi.authenticate(['username','payments'], ()=>{});
-    piUser = auth.user;
-    localStorage.setItem('pi_user', JSON.stringify(piUser));
-    updateUI();
-    alert('أهلاً '+ piUser.username + ' تم تسجيل دخولك بنجاح');
-  }catch(e){ alert('لم يتم تسجيل الدخول: '+e.message); }
-}
-function logout(){ localStorage.removeItem('pi_user'); piUser=null; updateUI(); }
-function saveProfile(){
-  const name=document.getElementById('fullName').value;
-  const phone=document.getElementById('phoneNum').value;
-  const country=document.getElementById('countryIn').value;
-  if(!name||!phone){ alert('اكتب الاسم ورقم الواتساب'); return; }
-  profile={name,phone,country};
-  localStorage.setItem('my_profile', JSON.stringify(profile));
-  document.getElementById('saveMsg').innerText='تم حفظ بياناتك بنجاح ✅ - بياناتك الآن موحدة في كل التطبيق';
-  updateUI();
-}
-let current=null;
+
 function render(){
-  const q=document.getElementById('q').value.toLowerCase();
-  const cat=document.getElementById('cat').value;
-  const list=document.getElementById('list'); list.innerHTML="";
-  const filtered=businesses.filter(b=>(!cat||b.cat===cat)&&(b.name.includes(q)||b.country.toLowerCase().includes(q)||q===""));
-  if(filtered.length===0){ list.innerHTML='<p class="text-center text-gray-500 py-6">لا توجد نتائج</p>'; return; }
-  filtered.forEach(b=>{ list.innerHTML+=`<div class="card"><div class="flex justify-between"><b>${b.name}</b><span style="background:#eef2ff;padding:4px 10px;border-radius:999px;font-size:12px;">${b.cat} • ${b.country}</span></div><p class="text-gray-600 text-sm mt-1">${b.desc}</p><div class="flex justify-between items-center mt-3"><span class="price-badge">${getPriceText()}</span><span class="text-xs text-gray-400">سعر موحد</span></div><button class="btn mt-3" onclick="openModal('${b.name}')">تواصل - ${getPriceText()}</button></div>`; });
+  const q = document.getElementById('search').value.toLowerCase();
+  const fc = document.getElementById('filterCountry').value;
+  const fcity = document.getElementById('filterCity').value;
+  const list = document.getElementById('list');
+  list.innerHTML = "";
+  companies.filter(c => {
+    if(currentCat && c.category !== currentCat) return false;
+    if(fc && c.country !== fc) return false;
+    if(fcity && c.city !== fcity) return false;
+    if(q && !(c.company + c.name + c.desc).toLowerCase().includes(q)) return false;
+    return true;
+  }).forEach(c => {
+    const div = document.createElement('div');
+    div.className = "card";
+    div.innerHTML = '<div class="flex justify-between"><b>' + c.company + '</b><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">' + c.category + '</span></div><div class="text-gray-500 text-sm mt-1">' + c.country + ' • ' + c.city + ' • ' + c.name + '</div><div class="text-sm mt-1">' + (c.desc || "") + '</div><a href="https://wa.me/' + c.phone + '" class="block text-center bg-green-500 text-white py-2 rounded-xl mt-3 font-bold">تواصل واتساب - 1 Pi</a>';
+    list.appendChild(div);
+  });
+  if(list.innerHTML === "") list.innerHTML = '<p class="text-center text-gray-500">لا توجد شركات في هذا الفلتر</p>';
 }
-function openModal(name){
-  current=businesses.find(b=>b.name===name);
-  document.getElementById('mName').innerText=current.name;
-  document.getElementById('mDesc').innerText=current.desc+' - '+current.country;
-  if(profile && piUser){
-    document.getElementById('mUser').innerText = "العميل: " + profile.name + " | " + piUser.username + " | " + profile.phone;
-  } else {
-    document.getElementById('mUser').innerText = "سجل بياناتك أولاً ليتم توحيدها مع الدفع";
-  }
-  document.getElementById('modal').style.display='flex';
-}
-function closeModal(){ document.getElementById('modal').style.display='none'; }
-async function pay(){
-  if(!piUser){ alert('سجل دخول بـ Pi أولاً'); loginPi(); return; }
-  if(!profile){ alert('سجل بياناتك أولاً فوق'); return; }
-  const unifiedData = { business: current.name, businessPhone: current.phone, userPi: piUser.username, userUid: piUser.uid, userName: profile.name, userPhone: profile.phone, userCountry: profile.country, price: APP_DATA.price };
-  try{
-    await Pi.createPayment({amount: APP_DATA.price, memo:"تواصل مع "+current.name+" - "+getPriceText(), metadata: unifiedData}, {
-      onReadyForServerApproval: async (paymentId)=>{ await fetch('/.netlify/functions/approve',{method:'POST', body: JSON.stringify({paymentId, ...unifiedData})}); },
-      onReadyForServerCompletion: async (paymentId, txid)=>{ await fetch('/.netlify/functions/complete',{method:'POST', body: JSON.stringify({paymentId, txid, ...unifiedData})}); alert('تم الدفع بنجاح! ✅\nالعميل: '+profile.name+'\nالشركة: '+current.name+'\nتم خصم '+getPriceText()+' من رصيدك وتحويله لمحفظة التطبيق\nرقم الشركة: '+current.phone); closeModal(); },
-      onCancel: ()=>{ alert('تم إلغاء الدفع'); },
-      onError: (e)=>{ alert('خطأ: '+e.message); }
-    });
-  }catch(e){ alert('خطأ في الدفع: '+e.message); }
-}
-function addBusiness(){ alert('لإضافة شركتك، تواصل معنا بعد الإطلاق'); }
-updateUI(); render();
+render();
 </script>
 </body>
 </html>
